@@ -25,8 +25,8 @@ jobs:
       - name: Desktop shortcuts exist
         shell: pwsh
         run: |
-          $d = [Environment]::GetFolderPath('Desktop'); Get-ChildItem $d -Filter 'Poacher Guard*.lnk' | Select-Object Name
-          if (-not (Test-Path "$d\Poacher Guard.lnk")) { throw 'desktop shortcut missing' }
+          $d = [Environment]::GetFolderPath('Desktop'); Get-ChildItem $d -Filter 'Poacher Detecting System*.lnk' | Select-Object Name
+          if (-not (Test-Path "$d\Poacher Detecting System.lnk")) { throw 'desktop shortcut missing' }
       - name: Tests on Windows
         shell: pwsh
         run: |

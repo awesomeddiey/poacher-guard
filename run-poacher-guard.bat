@@ -1,9 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Poacher Guard
+title Poacher Detecting System
 echo ==================================================
-echo   POACHER GUARD  -  starting
+echo   POACHER DETECTING SYSTEM  -  starting
 echo ==================================================
 
 rem ---- 1. First run on this PC: install everything (Python, packages, shortcuts) ----

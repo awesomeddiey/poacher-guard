@@ -40,8 +40,8 @@ let status = null, events = [], unacked = new Map(), soundOn = false, audioCtx =
 /* ---------- map ---------- */
 function makeMap(el, interactive = true) {
   const m = L.map(el, { zoomControl: interactive, attributionControl: true }).setView([0, 0], 14);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    { maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap · © CARTO" }).addTo(m);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
   return m;
 }
 function nodeIcon(n, me) {
@@ -174,13 +174,39 @@ function renderAll() {
   renderSetup();
 }
 
+const dayKey = (ts) => { const d = new Date(ts * 1000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const openDays = new Set(), closedDays = new Set();
+function dayLabel(key) {
+  const today = dayKey(Date.now() / 1000), yest = dayKey(Date.now() / 1000 - 86400);
+  const [y, m, d] = key.split("-").map(Number);
+  const long = new Date(y, m - 1, d).toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return key === today ? `Today · ${long}` : key === yest ? `Yesterday · ${long}` : long;
+}
+function feedRow(e) {
+  return `<li class="${e.severity} ${e.acknowledged ? "ack" : ""}" data-e="${e.id}">
+    ${e.snapshot ? `<img class="thumb" loading="lazy" src="/snapshots/${esc(e.snapshot)}" alt="">` : `<div class="thumb">${icon(EV_ICON[e.type] || "alert")}</div>`}
+    <div style="flex:1;min-width:0"><div class="t">${esc(e.title)}</div><div class="m">${new Date(e.ts * 1000).toLocaleTimeString()}${e.lat != null ? ` · ${e.lat.toFixed(4)}, ${e.lon.toFixed(4)}` : ""}</div></div>
+    ${e.severity === "critical" && !e.acknowledged ? `<button class="btn red" data-ack="${e.id}">Acknowledge</button>` : `<span class="badge ${e.severity === "critical" ? "off" : ""}">${e.type}</span>`}</li>`;
+}
 function renderFeed() {
   const hide = $("hide-ranger").checked;
-  const rows = events.filter((e) => !(hide && e.type === "ranger")).slice(0, 60);
-  $("feed").innerHTML = rows.map((e) => `<li class="${e.severity} ${e.acknowledged ? "ack" : ""}" data-e="${e.id}">
-    ${e.snapshot ? `<img class="thumb" src="/snapshots/${esc(e.snapshot)}" alt="">` : `<div class="thumb">${icon(EV_ICON[e.type] || "alert")}</div>`}
-    <div style="flex:1;min-width:0"><div class="t">${esc(e.title)}</div><div class="m">${fmt(e.ts)}${e.lat != null ? ` · ${e.lat.toFixed(4)}, ${e.lon.toFixed(4)}` : ""}</div></div>
-    ${e.severity === "critical" && !e.acknowledged ? `<button class="btn red" data-ack="${e.id}">Acknowledge</button>` : `<span class="badge ${e.severity === "critical" ? "off" : ""}">${e.type}</span>`}</li>`).join("") || '<li class="empty">No events yet</li>';
+  const today = dayKey(Date.now() / 1000);
+  const days = new Map();
+  events.filter((e) => !(hide && e.type === "ranger")).forEach((e) => {
+    const k = dayKey(e.ts); if (!days.has(k)) days.set(k, []); days.get(k).push(e);
+  });
+  if (!days.size) { $("feed").innerHTML = '<p class="empty">No events yet</p>'; return; }
+  $("feed").innerHTML = [...days].sort((x, y) => (x[0] < y[0] ? 1 : -1)).map(([k, rows]) => {
+    rows.sort((x, y) => y.ts - x.ts);
+    const open = openDays.has(k) || (k === today && !closedDays.has(k));
+    const crit = rows.filter((e) => e.severity === "critical").length, waiting = rows.filter((e) => e.severity === "critical" && !e.acknowledged).length;
+    const [y, m, d] = k.split("-").map(Number), start = new Date(y, m - 1, d).getTime() / 1000, end = new Date(y, m - 1, d + 1).getTime() / 1000;
+    return `<details class="day" data-day="${k}" ${open ? "open" : ""}>
+      <summary><span class="dl">${esc(dayLabel(k))}</span>
+        <span class="dc">${rows.length} event${rows.length === 1 ? "" : "s"}${crit ? ` · ${crit} alert${crit === 1 ? "" : "s"}` : ""}${waiting ? ` · <b>${waiting} not acknowledged</b>` : ""}</span>
+        <a class="btn sm" href="/api/events/export.xlsx?since=${start}&until=${end}&name=${k}" download title="Download this day as an Excel file">Excel</a></summary>
+      ${open ? `<ul>${rows.map(feedRow).join("")}</ul>` : ""}</details>`;
+  }).join("");
 }
 
 /* ---------- modal ---------- */
@@ -310,6 +336,12 @@ $("activity-card").onclick = dlgActivity;
 $("telemetry").onclick = (e) => { const n = e.target.closest("[data-n]"); if (n) openNode(n.dataset.n); };
 $("feed").onclick = (e) => { const a = e.target.closest("[data-ack]"); if (a) return ack(+a.dataset.ack); const li = e.target.closest("[data-e]"); if (li) dlgEvent(+li.dataset.e); };
 $("hide-ranger").onchange = renderFeed;
+$("feed").addEventListener("toggle", (ev) => {
+  const d = ev.target.closest && ev.target.closest("details.day"); if (!d) return;
+  const k = d.dataset.day;
+  if (d.open) { openDays.add(k); closedDays.delete(k); if (!d.querySelector("ul")) renderFeed(); }
+  else { openDays.delete(k); closedDays.add(k); }
+}, true);
 $("sim").onclick = (e) => { const b = e.target.closest("[data-sim]"); if (b) fetch(`/api/simulate/${b.dataset.sim}`, { method: "POST" }); };
 document.querySelectorAll("#rail nav a").forEach((a) => a.addEventListener("click", () => { document.querySelectorAll("#rail nav a").forEach((x) => x.classList.toggle("on", x === a)); }));
 

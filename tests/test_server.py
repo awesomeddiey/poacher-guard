@@ -83,3 +83,20 @@ def test_sms_text_names_the_node(tmp_path):
         c.post("/api/simulate/poacher")
         text = c.get(f"/api/sms?after={start}&node=SIM8008").text.strip().split("\n")[1].split("\t")[2]
         assert text.startswith("To Mr Clayton from Mr Ncube: THREAT: POACHER ALERT") and "| NODE: SIM8008 |" in text and len(text) <= 160
+
+
+def test_log_exports_to_excel(tmp_path):
+    import io
+    import time
+
+    import openpyxl
+    with client(tmp_path) as c:
+        c.post("/api/sensors/flame", json={"node": "SIM8008", "fire": True, "raw": 80})
+        r = c.get("/api/events/export.xlsx?name=all")
+        assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+        ws = openpyxl.load_workbook(io.BytesIO(r.content)).active
+        assert [c.value for c in ws[1]][:6] == ["ID", "Date", "Time", "Type", "Severity", "Alert"]
+        assert ws.max_row == 2 and ws["D2"].value == "fire"
+        # one day only: a day with no events gives just the header row
+        r = c.get(f"/api/events/export.xlsx?since={time.time() - 3 * 86400}&until={time.time() - 2 * 86400}&name=2026-01-01")
+        assert openpyxl.load_workbook(io.BytesIO(r.content)).active.max_row == 1

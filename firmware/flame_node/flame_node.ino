@@ -1,4 +1,4 @@
-// Poacher Guard - ESP32 flame/fire node.
+// Poacher Detecting System - ESP32 flame/fire node.
 // Reads a 4-pin flame sensor module and tells the laptop over Wi-Fi.
 //
 // Wiring (typical YG1006 / "flame sensor module" with LM393):

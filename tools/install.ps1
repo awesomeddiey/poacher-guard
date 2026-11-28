@@ -1,8 +1,8 @@
-# Poacher Guard one-click installer for Windows 10/11 (run through INSTALL.bat).
+# Poacher Detecting System one-click installer for Windows 10/11 (run through INSTALL.bat).
 #   * Python 3.12 (winget, or the python.org installer if winget is missing)
 #   * Microsoft Visual C++ runtime (needed by PyTorch/OpenCV) if it is missing
 #   * a private Python environment in .venv with every package from requirements.txt
-#   * desktop shortcuts, an optional firewall rule for port 8000, then starts Poacher Guard
+#   * desktop shortcuts, an optional firewall rule for port 8000, then starts Poacher Detecting System
 # Re-running it is safe: finished steps are skipped. A log is written to install.log.
 param([switch]$Unattended, [switch]$NoStart)
 if ($env:PG_UNATTENDED) { $Unattended = $true }     # automatic test runs (GitHub Actions)
@@ -50,7 +50,7 @@ function Find-Python {
 }
 
 Write-Host '=================================================='
-Write-Host '  POACHER GUARD - installer'
+Write-Host '  POACHER DETECTING SYSTEM - installer'
 Write-Host "  Folder: $Root"
 Write-Host '=================================================='
 
@@ -110,9 +110,10 @@ Say 'Creating desktop shortcuts'
 try {
     $desk = [Environment]::GetFolderPath('Desktop')
     $sh = New-Object -ComObject WScript.Shell
+    foreach ($old in 'Poacher Guard.lnk', 'Poacher Guard - upload ESP32 node.lnk') { Remove-Item (Join-Path $desk $old) -ErrorAction SilentlyContinue }
     $links = @(
-        @('Poacher Guard.lnk', 'run-poacher-guard.bat', 'Start the detectors and the dashboard', 'imageres.dll,101'),
-        @('Poacher Guard - upload ESP32 node.lnk', 'UPLOAD-ESP32-NODE.bat', 'Program the ESP32 flame + SMS node', 'imageres.dll,109')
+        @('Poacher Detecting System.lnk', 'run-poacher-guard.bat', 'Start the detectors and the dashboard', 'imageres.dll,101'),
+        @('Poacher Detecting System - upload ESP32 node.lnk', 'UPLOAD-ESP32-NODE.bat', 'Program the ESP32 flame + SMS node', 'imageres.dll,109')
     )
     foreach ($l in $links) {
         $s = $sh.CreateShortcut((Join-Path $desk $l[0]))
@@ -141,13 +142,13 @@ elseif (Ask 'Allow phones and the ESP32 node on this Wi-Fi to reach the dashboar
 $ip = (Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias 'Wi-Fi' -ErrorAction SilentlyContinue | Select-Object -First 1).IPAddress
 Write-Host ''
 Write-Host '==================================================' -ForegroundColor Green
-Write-Host '  Poacher Guard is installed.' -ForegroundColor Green
-Write-Host '  Start it any time with the "Poacher Guard" icon on the desktop.'
+Write-Host '  Poacher Detecting System is installed.' -ForegroundColor Green
+Write-Host '  Start it any time with the "Poacher Detecting System" icon on the desktop.'
 Write-Host '  Dashboard on this PC : http://localhost:8000'
 if ($ip) { Write-Host "  Phones / ESP32 node  : http://${ip}:8000" }
 Write-Host '==================================================' -ForegroundColor Green
 try { Stop-Transcript | Out-Null } catch {}
 
-if (-not $NoStart -and (Ask 'Start Poacher Guard now?')) {
+if (-not $NoStart -and (Ask 'Start Poacher Detecting System now?')) {
     Start-Process (Join-Path $Root 'run-poacher-guard.bat') -WorkingDirectory $Root
 }

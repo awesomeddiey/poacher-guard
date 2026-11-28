@@ -37,7 +37,7 @@ def test_person_with_ranger_tag_is_not_an_alarm(tmp_path):
     assert reg.observe("iTAG", "23:11:22:00:4D:20", -60)
     ev = eng.on_person(None, BOX)
     assert ev["type"] == "ranger" and ev["severity"] == "info"
-    assert "Moyo" in ev["title"]
+    assert "Clayton" in ev["title"]
 
 
 def test_tag_expires(tmp_path):

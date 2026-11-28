@@ -1,11 +1,11 @@
 @echo off
-rem Poacher Guard - download and install on a new computer. This is the only file you need to send someone.
+rem Poacher Detecting System - download and install on a new computer. This is the only file you need to send someone.
 rem It downloads the project from GitHub into %USERPROFILE%\poacher-guard and runs INSTALL.bat.
-title Poacher Guard - download and install
+title Poacher Detecting System - download and install
 setlocal
 set "DEST=%USERPROFILE%\poacher-guard"
 if exist "%DEST%\INSTALL.bat" goto install
-echo Downloading Poacher Guard (about 80 MB)...
+echo Downloading Poacher Detecting System (about 80 MB)...
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "[Net.ServicePointManager]::SecurityProtocol='Tls12'; $z=Join-Path $env:TEMP 'poacher-guard.zip'; $t=Join-Path $env:TEMP 'poacher-guard-unzip';" ^
   "try { Invoke-WebRequest 'https://github.com/awesomeddiey/poacher-guard/archive/refs/heads/main.zip' -OutFile $z -UseBasicParsing } catch { Write-Host 'Download failed:' $_.Exception.Message; exit 1 };" ^

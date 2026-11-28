@@ -1,4 +1,4 @@
-"""Pre-flight check for Poacher Guard. Run it before the demo:   python check_setup.py [--ble] [--node] [--mic [name]] [--file x.wav]
+"""Pre-flight check for Poacher Detecting System. Run it before the demo:   python check_setup.py [--ble] [--node] [--mic [name]] [--file x.wav]
 
   * Python packages and model files
   * cameras (index, size) and a saved test picture per camera in data/camera_N.jpg
@@ -28,7 +28,7 @@ def say(tag, msg):
     print(f"{tag} {msg}")
 
 
-print(f"Poacher Guard setup check  ({platform.system()}, Python {sys.version.split()[0]})\n")
+print(f"Poacher Detecting System setup check  ({platform.system()}, Python {sys.version.split()[0]})\n")
 for mod, why in (("cv2", "camera"), ("numpy", "maths"), ("ultralytics", "person detector"), ("ai_edge_litert", "gunshot detector"), ("sounddevice", "microphone"),
                  ("bleak", "bluetooth"), ("fastapi", "dashboard server"), ("yaml", "config")):
     try: importlib.import_module(mod); say(OK, f"{mod} ({why})")

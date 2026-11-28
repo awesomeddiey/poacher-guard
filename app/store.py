@@ -58,6 +58,16 @@ class EventStore:
         with self._lock:
             return [self._row(r) for r in self._db.execute(q, args).fetchall()]
 
+    def between(self, since: float | None = None, until: float | None = None) -> list[dict[str, Any]]:
+        """All events in [since, until), oldest first (for the Excel export)."""
+        q, args = "SELECT * FROM events WHERE 1=1", []
+        if since is not None:
+            q += " AND ts>=?"; args.append(since)
+        if until is not None:
+            q += " AND ts<?"; args.append(until)
+        with self._lock:
+            return [self._row(r) for r in self._db.execute(q + " ORDER BY ts", args).fetchall()]
+
     def acknowledge(self, event_id: int) -> bool:
         with self._lock:
             cur = self._db.execute("UPDATE events SET acknowledged=1 WHERE id=?", (event_id,))

@@ -1,4 +1,4 @@
-// Poacher Guard - ranger BLE tag (second ESP32, sewn into the uniform/backpack).
+// Poacher Detecting System - ranger BLE tag (second ESP32, sewn into the uniform/backpack).
 // Advertises a fixed name; the laptop treats a person as an authorised ranger
 // while it hears this name. Change TAG_NAME per ranger and mirror it in
 // config.yaml -> ble.tags[].name

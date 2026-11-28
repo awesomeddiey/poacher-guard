@@ -15,7 +15,7 @@ from typing import Any
 
 import cv2
 from fastapi import Body, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -26,6 +26,7 @@ from .flasher import Flasher
 from .settings import Settings
 from .notify import telegram_sender
 from .store import EventStore
+from .xlsx import make_xlsx
 
 log = logging.getLogger("server")
 
@@ -138,7 +139,7 @@ def create_app(cfg: dict[str, Any] | None = None, start_workers: bool = True) ->
         for w in workers.values():
             w.stop()
 
-    app = FastAPI(title="Poacher Guard", lifespan=lifespan)
+    app = FastAPI(title="Poacher Detecting System", lifespan=lifespan)
     app.state.engine, app.state.store, app.state.registry = engine, store, registry
 
     def system_status() -> dict[str, Any]:
@@ -185,7 +186,7 @@ def create_app(cfg: dict[str, Any] | None = None, start_workers: bool = True) ->
 
     def _require_local(request: Request) -> None:
         if not _local(request):
-            raise HTTPException(403, "Settings can only be changed on the PC running Poacher Guard (open http://localhost:8000 there).")
+            raise HTTPException(403, "Settings can only be changed on the PC running Poacher Detecting System (open http://localhost:8000 there).")
 
     @app.get("/api/settings")
     def get_settings(request: Request):
@@ -240,6 +241,23 @@ def create_app(cfg: dict[str, Any] | None = None, start_workers: bool = True) ->
                 continue
             out.append(f"{e['id']}\t{e['type']}\t{sms_text(e, node)}")
         return "\n".join(out) + "\n"
+
+    @app.get("/api/events/export.xlsx")
+    def export_events(since: float | None = None, until: float | None = None, name: str = "all"):
+        """The alert log as an Excel file: every event, or one day (since/until = the day's start and end, epoch s)."""
+        rows = []
+        for e in store.between(since, until):
+            t = time.localtime(e["ts"])
+            d = e.get("detail") or {}
+            rows.append([e["id"], time.strftime("%Y-%m-%d", t), time.strftime("%H:%M:%S", t), e["type"], e["severity"],
+                         e["title"], d.get("node") or "", ", ".join(f"{k}={v}" for k, v in d.items() if k != "node"),
+                         e["lat"], e["lon"],
+                         e["acknowledged"], e.get("snapshot") or ""])
+        data = make_xlsx(["ID", "Date", "Time", "Type", "Severity", "Alert", "Node", "Details", "Latitude",
+                          "Longitude", "Acknowledged", "Snapshot"], rows, [7, 12, 10, 10, 10, 60, 12, 40, 12, 12, 13, 28], "Alert log")
+        safe = "".join(c for c in name if c.isalnum() or c in "-_")[:20] or "all"
+        return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        headers={"Content-Disposition": f'attachment; filename="alert-log-{safe}.xlsx"'})
 
     @app.post("/api/events/{event_id}/ack")
     def ack(event_id: int):
@@ -315,7 +333,7 @@ def create_app(cfg: dict[str, Any] | None = None, start_workers: bool = True) ->
         await sock.accept()
         clients.add(sock)
         try:
-            await sock.send_json({"kind": "hello", "status": system_status(), "events": store.recent(50)})
+            await sock.send_json({"kind": "hello", "status": system_status(), "events": store.recent(500)})
             while True:
                 await asyncio.sleep(2)
                 await sock.send_json({"kind": "status", "status": system_status()})

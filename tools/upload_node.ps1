@@ -1,4 +1,4 @@
-# Poacher Guard - program the ESP32 flame + SMS node (run through UPLOAD-ESP32-NODE.bat). Close Poacher Guard first if it is running.
+# Poacher Detecting System - program the ESP32 flame + SMS node (run through UPLOAD-ESP32-NODE.bat). Close Poacher Detecting System first if it is running.
 #   * downloads arduino-cli into tools\arduino-cli and the ESP32 board package (once, about 300 MB)
 #   * asks for the phone number(s) and node name (remembered in tools\node-settings.json, which is not uploaded to GitHub)
 #   * finds the ESP32's COM port, compiles and uploads firmware\flame_gsm_node (the node uses Bluetooth, no Wi-Fi settings)
@@ -11,7 +11,7 @@ function Fail($msg) { Write-Host ''; Write-Host "FAILED: $msg" -ForegroundColor 
 function AskDefault($q, $def) { $a = Read-Host "$q [$def]"; if ($a -eq '') { return $def } else { return $a } }
 
 Write-Host '=================================================='
-Write-Host '  POACHER GUARD - program the ESP32 node'
+Write-Host '  POACHER DETECTING SYSTEM - program the ESP32 node'
 Write-Host '=================================================='
 
 # ---- 1. arduino-cli + ESP32 boards ---------------------------------------------
@@ -100,6 +100,6 @@ Say "Uploading to $port (if it stays on 'Connecting...', hold the BOOT button on
 if ($LASTEXITCODE -ne 0) { Fail 'upload failed. Close the Arduino IDE / Serial Monitor if open, hold BOOT while it connects, and try again.' }
 Write-Host ''
 Write-Host "Done. The node '$($s.node)' texts $($phones -join ', ') when it sees fire, by itself." -ForegroundColor Green
-Write-Host 'For poacher and gunshot texts keep Poacher Guard running on a PC with Bluetooth near the node: it connects by itself (no cable, no Wi-Fi).'
+Write-Host 'For poacher and gunshot texts keep Poacher Detecting System running on a PC with Bluetooth near the node: it connects by itself (no cable, no Wi-Fi).'
 $m = Read-Host 'Open the serial monitor to watch the node start (GSM, Wi-Fi, flame)? [Y/n]'
 if ($m -eq '' -or $m -match '^[Yy]') { Write-Host 'Press Ctrl+C to stop watching.'; & $cli monitor -p $port -c baudrate=115200 }

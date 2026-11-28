@@ -1,6 +1,6 @@
 // Capture dashboard screenshots for the dissertation.
 //   node tools/capture_screenshots.js http://localhost:8000
-// Needs:  npm i playwright  (once) and the Poacher Guard server running.
+// Needs:  npm i playwright  (once) and the Poacher Detecting System server running.
 const { chromium } = require("playwright");
 const fs = require("fs");
 (async () => {

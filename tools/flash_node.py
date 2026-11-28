@@ -1,6 +1,6 @@
 """Write the ready-made sensor node program to an ESP32 plugged in by USB (same as the dashboard's "Set up node").
     .venv\\Scripts\\python.exe tools\\flash_node.py
-Close Poacher Guard first if it uses the USB link (node_link.mode: usb); with Bluetooth it can stay open."""
+Close Poacher Detecting System first if it uses the USB link (node_link.mode: usb); with Bluetooth it can stay open."""
 import sys
 import time
 from pathlib import Path

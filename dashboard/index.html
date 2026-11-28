@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poacher Guard</title>
+<title>Poacher Detecting System</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <aside id="rail">
-  <div class="logo" title="Poacher Guard"></div>
+  <div class="logo" title="Poacher Detecting System"></div>
   <nav>
     <a href="#top" class="on" data-i="shield" title="Overview"></a>
     <a href="#live" data-i="camera" title="Live camera"></a>
@@ -23,7 +23,7 @@
 <div id="page">
   <header id="top">
     <div>
-      <h1>Poacher Guard</h1>
+      <h1>Poacher Detecting System</h1>
       <p id="site">Connecting…</p>
     </div>
     <div id="chips">
@@ -81,7 +81,7 @@
       </div>
       <div class="prog" id="flash-prog" hidden><i></i></div>
       <p class="msg" id="flash-msg"></p>
-      <p class="hint ro" id="setup-ro" hidden>Settings can only be changed on the PC running Poacher Guard (open http://localhost:8000 there).</p>
+      <p class="hint ro" id="setup-ro" hidden>Settings can only be changed on the PC running Poacher Detecting System (open http://localhost:8000 there).</p>
     </article>
     <article class="card" id="guncard">
       <div class="card-h"><h2>Gunshot detection</h2><span class="sub">changes apply at once</span><button class="ghost" id="gun-reset">Reset</button></div>
@@ -115,8 +115,8 @@
   </section>
 
   <section class="card" id="feedcard">
-    <div class="card-h"><h2>Alert log</h2><label class="toggle"><input type="checkbox" id="hide-ranger"><span>Hide ranger sightings</span></label></div>
-    <ul id="feed"></ul>
+    <div class="card-h"><h2>Alert log</h2><div class="feed-tools"><label class="toggle"><input type="checkbox" id="hide-ranger"><span>Hide ranger sightings</span></label><a class="btn" id="export-all" href="/api/events/export.xlsx?name=all" download>Export Excel</a></div></div>
+    <div id="feed"></div>
   </section>
 
   <section class="card" id="sim" hidden>

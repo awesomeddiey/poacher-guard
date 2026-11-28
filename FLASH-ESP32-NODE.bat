@@ -1,11 +1,11 @@
 @echo off
 rem ============================================================================
-rem  Poacher Guard - install the sensor node program on an ESP32 (one click).
+rem  Poacher Detecting System - install the sensor node program on an ESP32 (one click).
 rem  Plug the ESP32 in by USB, then double-click this file. Needs internet.
 rem  Downloads Espressif's esptool and the latest node program from GitHub,
 rem  finds the ESP32, writes it, and checks the node starts. No Python needed.
 rem ============================================================================
-title Poacher Guard - install the ESP32 node
+title Poacher Detecting System - install the ESP32 node
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(Get-Content -LiteralPath '%~f0' -Raw) -split ('#PS'+'_START'); & ([scriptblock]::Create($s[1]))"
 set ERR=%ERRORLEVEL%
 echo.
@@ -37,7 +37,7 @@ if (-not $exe) {
 Write-Host "esptool: $($exe.FullName)"
 
 # 2. the node program (built automatically on GitHub from firmware/flame_gsm_node)
-Step 'Downloading the latest Poacher Guard node program (4 MB)'
+Step 'Downloading the latest Poacher Detecting System node program (4 MB)'
 $fw = Join-Path $dir 'flame_gsm_node.ino.merged.bin'
 try { Invoke-WebRequest 'https://raw.githubusercontent.com/awesomeddiey/poacher-guard/main/firmware/build/flame_gsm_node.ino.merged.bin' -OutFile $fw -UseBasicParsing }
 catch { if (-not (Test-Path $fw)) { Fail "could not download the node program ($($_.Exception.Message))." } else { Write-Host 'Offline: using the copy downloaded last time.' } }
@@ -96,5 +96,5 @@ if ($log -match 'advertising as') {
     Write-Host 'Written, but the start-up message was not seen. Press the EN button on the ESP32; if the dashboard later shows the node connected, all is well.' -ForegroundColor Yellow
 }
 Write-Host ''
-Write-Host 'Next: unplug the ESP32 and power it normally. In the Poacher Guard dashboard type the phone number (e.g. 0772109787), press Save, then Send test SMS.'
+Write-Host 'Next: unplug the ESP32 and power it normally. In the Poacher Detecting System dashboard type the phone number (e.g. 0772109787), press Save, then Send test SMS.'
 exit 0

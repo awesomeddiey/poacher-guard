@@ -1,4 +1,4 @@
-"""Poacher Guard self-update. run-poacher-guard.bat runs it before every start:
+"""Poacher Detecting System self-update. run-poacher-guard.bat runs it before every start:
 
     .venv\\Scripts\\python.exe tools\\update.py --skip run-poacher-guard.bat
 
@@ -56,7 +56,7 @@ def update(root: Path, api_url: str, zip_url: str, skip: tuple[str, ...] = (), r
     if is_git:
         local = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
         if local == remote:
-            say("Poacher Guard is up to date.")
+            say("Poacher Detecting System is up to date.")
             return "current"
         say("Updating from GitHub (git pull)...")
         before = {k: sha256(root / k) for k in ("requirements.txt", SKETCH)}
@@ -68,9 +68,9 @@ def update(root: Path, api_url: str, zip_url: str, skip: tuple[str, ...] = (), r
         return "updated"
 
     if ver.get("sha") == remote:
-        say("Poacher Guard is up to date.")
+        say("Poacher Detecting System is up to date.")
         return "current"
-    say("A newer Poacher Guard is available. Downloading (about 75 MB)...")
+    say("A newer Poacher Detecting System is available. Downloading (about 75 MB)...")
     try:
         data = fetch(zip_url, 180)
         z = zipfile.ZipFile(io.BytesIO(data))

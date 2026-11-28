@@ -1,5 +1,5 @@
 {
-  "name": "Poacher Guard sensor node",
+  "name": "Poacher Detecting System sensor node",
   "version": "latest",
   "new_install_prompt_erase": false,
   "builds": [

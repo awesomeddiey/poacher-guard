@@ -51,7 +51,7 @@ class Flasher:
 
     def _run(self, before, after) -> None:
         if not self.firmware.exists():
-            return self._fail("The node program is not on this PC yet. Restart Poacher Guard with internet so it can update, then try again.")
+            return self._fail("The node program is not on this PC yet. Restart Poacher Detecting System with internet so it can update, then try again.")
         try:
             port = find_esp32_port()
         except Exception as e:  # noqa: BLE001

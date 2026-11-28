@@ -1,9 +1,9 @@
-// Poacher Guard - sensor node SIM8008 (ESP32 DevKit, 38-pin): STAND-ALONE flame sensor + GSM texts, Bluetooth link to the PC.
+// Poacher Detecting System - sensor node SIM8008 (ESP32 DevKit, 38-pin): STAND-ALONE flame sensor + GSM texts, Bluetooth link to the PC.
 //
 // FIRE      The flame sensor on D18 trips -> the node texts the phone(s) at once. Needs no PC, no Wi-Fi, no cable.
 // POACHER   The PC (camera + microphone models) sees a poacher or hears a gunshot -> sends the text over Bluetooth ->
 //           the node sends it by GSM.
-// BLUETOOTH Low Energy, no pairing. The node advertises its name (NODE_ID); Poacher Guard on the PC finds it, connects by
+// BLUETOOTH Low Energy, no pairing. The node advertises its name (NODE_ID); Poacher Detecting System on the PC finds it, connects by
 //           itself and reconnects after a drop. The node shows on the dashboard as online with its flame state.
 // NUMBERS   Set on the dashboard (format 0772109787). The PC sends them over Bluetooth and the node keeps them in its
 //           own memory, so fire texts still go out after a restart with no PC around.
@@ -106,7 +106,7 @@ bool sendSms(const char* number, const String& text) {
 // kind: 0 fire, 1 poacher, 2 gunshot, 3 test. Returns 1 sent, 0 failed, -1 skipped (same threat texted recently).
 int textAll(int kind, const String& text) {
   if (smsSent[kind] && millis() - lastSms[kind] < SMS_GAP_MS) { Serial.println("[SMS] skipped (same threat texted recently)"); return -1; }
-  if (nPhones == 0) { Serial.println("[SMS] no phone number set: enter one on the Poacher Guard dashboard"); return 0; }
+  if (nPhones == 0) { Serial.println("[SMS] no phone number set: enter one on the Poacher Detecting System dashboard"); return 0; }
   if (!gsmReady) gsmReady = gsmInit();
   bool any = false;
   for (int i = 0; i < nPhones; i++) any |= sendSms(phones[i].c_str(), text);
@@ -205,7 +205,7 @@ void handleCommand(const String& line) {
   }
   if (line == "@TEST") {
     smsSent[3] = false;                             // a test always goes out, and does not hold back real alerts
-    int r = textAll(3, smsPrefix + "POACHER GUARD test message | NODE: " + NODE_ID + " | SMS alerts work");
+    int r = textAll(3, smsPrefix + "POACHER DETECTING SYSTEM test message | NODE: " + NODE_ID + " | SMS alerts work");
     bleSend(String("@SMS,") + (r > 0 ? "ok" : "fail") + ",test\n");
     return;
   }
@@ -220,7 +220,7 @@ void handleCommand(const String& line) {
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_FLAME, INPUT_PULLUP);             // pull-up: an unplugged wire reads "no flame"
-  Serial.println("\n== POACHER GUARD sensor node ==");
+  Serial.println("\n== POACHER DETECTING SYSTEM sensor node ==");
   gsm.begin(GSM_BAUD, SERIAL_8N1, GSM_RX, GSM_TX);
   delay(3000);                                  // let the GSM module start
   prefs.begin("pguard", false);
@@ -230,7 +230,7 @@ void setup() {
   gsmReady = gsmInit();
   startBluetooth();
   if (TEXT_ON_BOOT && gsmReady)
-    for (int i = 0; i < nPhones; i++) sendSms(phones[i].c_str(), smsPrefix + "POACHER GUARD | NODE: " + NODE_ID + " online | text alerts active");
+    for (int i = 0; i < nPhones; i++) sendSms(phones[i].c_str(), smsPrefix + "POACHER DETECTING SYSTEM | NODE: " + NODE_ID + " online | text alerts active");
   Serial.println("[SYSTEM] ready");
 }
 

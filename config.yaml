@@ -1,4 +1,4 @@
-# Poacher Guard configuration.
+# Poacher Detecting System configuration.
 # Edit this file to match your hardware and site. Restart after changes.
 
 site:
@@ -100,7 +100,7 @@ ble:
   # "RANGER-<id>".
   tags:
     - id: R001
-      ranger: "Ranger T. Moyo"
+      ranger: "Ranger Clayton"
       # iTAG key-finder beacon. Matched by address only: every iTAG advertises
       # the same name "iTAG", so matching by name would authorise anyone's tag.
       name: null
