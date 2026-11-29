@@ -29,7 +29,14 @@ if (-not $exe) {
         if (-not $asset) { Fail 'could not find the Windows download of esptool.' }
         $zip = Join-Path $dir 'esptool.zip'
         Invoke-WebRequest $asset.browser_download_url -OutFile $zip -UseBasicParsing
-        Expand-Archive $zip -DestinationPath $dir -Force
+        $unz = Join-Path $dir 'esptool'
+        if (Test-Path $unz) { Remove-Item $unz -Recurse -Force }
+        New-Item -ItemType Directory $unz | Out-Null
+        & tar.exe -xf $zip -C $unz 2>$null
+        if (-not (Get-ChildItem $unz -Recurse -Filter 'esptool.exe')) {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            [IO.Compression.ZipFile]::ExtractToDirectory($zip, $unz)
+        }
     } catch { Fail "could not download esptool ($($_.Exception.Message)). Check the internet connection." }
     $exe = Get-ChildItem $dir -Recurse -Filter 'esptool.exe' | Select-Object -First 1
     if (-not $exe) { Fail 'esptool.exe not found after download.' }
